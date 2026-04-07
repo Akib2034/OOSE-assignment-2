@@ -1,0 +1,30 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'pmd'
+}
+
+repositories {
+    mavenCentral()
+}
+
+application {
+    mainClass = 'edu.curtin.oose2024s1.assignment2.BikeShopSimulation'
+}
+
+tasks.run.configure {
+    standardInput = System.in
+    systemProperties['java.util.logging.config.file'] = 'logging.properties'
+}
+
+compileJava {
+    options.compilerArgs << '-Xlint:all,-serial'
+}
+
+pmd {
+    consoleOutput = true
+    toolVersion = '7.0.0-rc4'
+    rulesMinimumPriority = 5
+    ruleSets = []
+    ruleSetFiles = files('oose-pmd-rules.xml')
+}

@@ -1,0 +1,46 @@
+@startuml
+
+
+
+[*] --> BikeShopState
+
+state idleState {
+    [*] -up-> idle 
+    idle --> DropoffState : [BikesInStore < 100]
+    idle --> PurchaseOnlineState : [bikesAvailableForPurchase >= 1]
+    idle --> DeliveryState : [BikeInStore <= 90 || cashAvailable = $10000]
+    idle --> PurchaseInStore : [bikesAvailableForPurchase >= 1]
+}
+
+state DropoffState {
+    [*] --> Dropoff
+    Dropoff --> PickUpState : [2 days]
+    Dropoff --> idle 
+}
+
+state PickUpState {
+    [*] --> PickUp
+    PickUp --> [*] : [Press "Enter"]
+    PickUp --> idle
+}
+
+state DeliveryState {
+    [*] --> Delivery 
+    Delivery --> [*] : [Press "Enter"]
+    Delivery --> idle 
+}
+
+state PurchaseOnlineState {
+    [*] --> PurchaseOnline 
+    PurchaseOnline --> PickUpState
+    PurchaseOnline --> idle 
+}
+
+state PurchaseInStore {
+    [*] --> PurchaseInStore 
+    PurchaseInStore --> [*] : [Press "Enter"]
+    PurchaseInStore --> idle
+}
+
+@enduml
+

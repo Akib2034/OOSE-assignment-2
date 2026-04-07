@@ -1,0 +1,10 @@
+Observer Pattern:
+
+The observer pattern is used in the BikeShopContext class to manage significant changes in the bikeShop's state. This pattern allows the BikeShopObserver to receive updates whenever certain event occurs like changes in cash balance,bikecount,number of serviced bikes.
+The Notification class acts as a wrapper for the message being sent to the observers ensuring type safety  and flexibility. Here the Observer is the BikeShopRecordKeeper which writes updates to the screen and sim_results.txt getting notified by the BikeShopObserver. 
+
+State Pattern:
+
+State Pattern is used to manage different states of the BikeShop,which has particular behaviors associated with each state. This pattern allows the BikeShopContext to have some reference default behaviors and it delegates state specific actions to the state objects.When the state needs to change, the context switches the state object it references. 
+
+

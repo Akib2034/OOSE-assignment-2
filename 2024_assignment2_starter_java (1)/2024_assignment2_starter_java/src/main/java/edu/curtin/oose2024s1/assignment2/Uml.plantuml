@@ -1,0 +1,128 @@
+@startuml
+
+class BikeShopSimulation {
+    -context: BikeShopContext
+    -record: BikeShopRecordKeeper
+    -input: BikeShopInput
+    +BikeShopSimulation(context: BikeShopContext, record: BikeShopRecordKeeper, input: BikeShopInput)
+    +runSimulation(): void
+    
+}
+
+class BikeShopContext {
+    -currentState: BikeShopState
+    -cashBalance: int
+    -bikeCount: int
+    -servicedBikes: int
+    -observers: List<BikeShopObserver<String>>
+    -dropOffs: Map<String, List<Long>>
+    -awaitingPickUp: Map<String, Integer>
+    -totalFailures: int
+    +BikeShopContext()
+    +addObserver(observer: BikeShopObserver<String>): void
+    +removeObserver(observer: BikeShopObserver<String>): void
+    +notifyObservers(notification: Notification<String>): void
+    +setCurrentState(state: BikeShopState): void
+    +getCashBalance(): int
+    +setCashBalance(cashBalance: int): void
+    +getBikeCount(): int
+    +setBikeCount(bikeCount: int): void
+    +getServicedBikes(): int
+    +setServicedBikes(servicedBikes: int): void
+    +incrementFailures(): void
+    +getTotalFailures(): int
+    +handleAction(): void
+    +addDropOff(email: String, dropoffTime: long): void
+    +removeDropOff(email: String, dropoffTime: long): void
+    +pickUpStatus(email: String, currentTime: long): int
+    +pickUp(email: String): void
+    +addAwaitingPickUp(email: String): void
+    +removeAwaitingPickUp(email: String): void
+    +getAwaitingPickUpCount(): int
+    +getServicedCount(): int
+}
+
+interface BikeShopObserver<T> {
+    +update(notification: Notification<T>): void
+}
+
+class Notification<T> {
+    -message: T
+    +Notification(message: T)
+    +getMessage(): T
+}
+
+interface BikeShopState {
+    +handleAction(context: BikeShopContext): void
+}
+
+class BikeShopRecordKeeper {
+    -LOGGER: Logger
+    -writer: PrintWriter
+    -totalFailures: int
+    +BikeShopRecordKeeper(filename: String)
+    +update(notification: Notification<String>): void
+    +printDailyStats(daysElapsed: int, context: BikeShopContext): void
+    +printSummary(totalMessages: int, totalFailures: int, context: BikeShopContext): void
+    +incrementFailures(): void
+    -closeWriter(): void
+}
+
+class MessageHandler {
+    -logger: Logger
+    +handleIncomingMessage(context: BikeShopContext, record: BikeShopRecordKeeper, message: String): boolean
+}
+
+class StateFactory {
+    -logger: Logger
+    +createState(action: String, email: String): BikeShopState
+}
+
+class DeliveryState {
+    +handleAction(context: BikeShopContext): void
+}
+
+class DropOffState {
+    -email: String
+    +DropOffState(email: String)
+    +handleAction(context: BikeShopContext): void
+}
+
+class PickUpState {
+    -email: String
+    -logger: Logger
+    +PickUpState(email: String)
+    +handleAction(context: BikeShopContext): void
+}
+
+class PurchaseInStoreState {
+    +handleAction(context: BikeShopContext): void
+}
+
+class PurchaseOnlineState {
+    -email: String
+    +PurchaseOnlineState(email: String)
+    +handleAction(context: BikeShopContext): void
+}
+
+BikeShopSimulation --> BikeShopContext #line.dashed :<<uses>>
+BikeShopSimulation --> BikeShopRecordKeeper #line.dashed :<<uses>>
+BikeShopSimulation --> BikeShopInput #line.dashed :<<uses>>
+BikeShopSimulation --> MessageHandler #line.dashed :<<uses>>
+BikeShopContext --> BikeShopState #line.dashed :<<uses>>
+BikeShopContext --> BikeShopObserver
+
+
+BikeShopObserver <|.. Notification
+
+BikeShopContext <-- MessageHandler : <<Uses>>
+BikeShopRecordKeeper <-- MessageHandler : <<Uses>>
+
+BikeShopState <|.. PurchaseOnlineState
+BikeShopState <|.. PickUpState
+BikeShopState <|.. DropOffState
+BikeShopState <|.. DeliveryState
+BikeShopState <|.. PurchaseInStoreState
+MessageHandler --> StateFactory : <<Uses>>
+StateFactory --> BikeShopState
+@enduml
